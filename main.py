@@ -3,6 +3,7 @@ import mediapipe as mp
 
 mp_drawing = mp.solutions.drawing_utils
 mp_face_mesh = mp.solutions.face_mesh
+mp_drawing_styles = mp.solutions.drawing_styles
 mp_hands = mp.solutions.hands
 
 video = cv2.VideoCapture(0)
@@ -34,9 +35,16 @@ with mp_face_mesh.FaceMesh(
                     mp_drawing.draw_landmarks(
                         image = image,
                         landmark_list = face_landmarks,
-                        connections = mp_face_mesh.FACEMESH_TESSELATION,
+                        connections = mp_face_mesh.FACEMESH_CONTOURS,
                         landmark_drawing_spec = mp_drawing.DrawingSpec(color = (0,255,0), thickness = 1, circle_radius = 1),
-                        connection_drawing_spec = mp_drawing.DrawingSpec(color = (0,255,0), thickness = 1, circle_radius = 1)
+                        connection_drawing_spec = mp_drawing_styles.get_default_face_mesh_contours_style()
+                    )
+                    mp_drawing.draw_landmarks(
+                        image = image,
+                        landmark_list = face_landmarks,
+                        connections = mp_face_mesh.FACEMESH_IRISES,
+                        landmark_drawing_spec = None,
+                        connection_drawing_spec = mp_drawing_styles.get_default_face_mesh_iris_connections_style()
                     )
 
             if hand_results.multi_hand_landmarks:
@@ -45,8 +53,8 @@ with mp_face_mesh.FaceMesh(
                         image = image,
                         landmark_list = hand_landmarks,
                         connections = mp_hands.HAND_CONNECTIONS,
-                        landmark_drawing_spec = mp_drawing.DrawingSpec(color = (255,0,0), thickness = 2, circle_radius = 2),
-                        connection_drawing_spec = mp_drawing.DrawingSpec(color = (255,0,0), thickness = 2, circle_radius = 2)
+                        landmark_drawing_spec = mp_drawing_styles.get_default_hand_landmarks_style(),
+                        connection_drawing_spec = mp_drawing_styles.get_default_hand_connections_style()
                     )
 
             cv2.imshow("Face and Hands", cv2.flip(image, 1))
